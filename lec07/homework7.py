@@ -16,7 +16,9 @@ def major_chord(f, Fs):
     (2) A major third, i.e., four semitones above f
     (3) A major fifth, i.e., seven semitones above f
     '''
-    raise RuntimeError("You need to write this part")
+    n = np.arange(int(0.5 * Fs))
+    return sum(np.cos(2 * np.pi * f * 2 ** (semitones / 12) * n / Fs)
+               for semitones in (0, 4, 7))
 
 def dft_matrix(N):
     '''
@@ -29,7 +31,9 @@ def dft_matrix(N):
     W (NxN array): a matrix of dtype='complex' whose (k,n)^th element is:
            W[k,n] = cos(2*np.pi*k*n/N) - j*sin(2*np.pi*k*n/N)
     '''
-    raise RuntimeError("You need to write this part")
+    k = np.arange(N)[:, None]
+    n = np.arange(N)[None, :]
+    return np.exp(-2j * np.pi * k * n / N).astype(complex)
 
 def spectral_analysis(x, Fs):
     '''
@@ -43,4 +47,13 @@ def spectral_analysis(x, Fs):
     f1, f2, f3: The three loudest frequencies (in Hertz)
       These should be sorted so f1 < f2 < f3.
     '''
-    raise RuntimeError("You need to write this part")
+    x = np.asarray(x)
+    spectrum = np.abs(np.fft.rfft(x))
+    frequencies = np.fft.rfftfreq(len(x), d=1 / Fs)
+    # Ignore DC and select local peaks, which are the component tones.
+    peaks = np.flatnonzero((spectrum[1:-1] > spectrum[:-2]) &
+                           (spectrum[1:-1] >= spectrum[2:])) + 1
+    if len(peaks) < 3:
+        peaks = np.argsort(spectrum[1:])[-3:] + 1
+    strongest = peaks[np.argsort(spectrum[peaks])[-3:]]
+    return tuple(sorted(frequencies[strongest]))
