@@ -4,11 +4,17 @@ version = "0.1.0"
 description = "Course materials for Introduction to Speech Understanding"
 requires-python = ">=3.12"
 dependencies = [
+    "av>=19.0.2",
+    "gtts>=2.5.4",
     "ipykernel>=6.29",
     "jupyterlab>=4.2",
     "librosa>=1.0.1",
     "matplotlib>=3.11.2",
     "numpy>=1.26",
+    "soundfile>=0.14.0",
+    "speechrecognition>=3.18.0",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
 ]
 
 [tool.uv]

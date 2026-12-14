@@ -9,7 +9,7 @@ def synthesize(text, lang, filename):
     lang (str) - the language in which you want to synthesize it
     filename (str) - the filename in which it should be saved
     '''
-    raise RuntimeError("You need to write this!")
+    gtts.gTTS(text=text, lang=lang).save(filename)
 
 def make_a_corpus(texts, languages, filenames):
     '''
@@ -24,5 +24,19 @@ def make_a_corpus(texts, languages, filenames):
     @return:
     recognized_texts - list of the strings that were recognized from each file
     '''
-    raise RuntimeError("You need to write this!")
+    recognized_texts = []
+    recognizer = speech_recognition.Recognizer()
+    for text, language, filename in zip(texts, languages, filenames):
+        mp3_filename = filename if filename.lower().endswith('.mp3') else filename + '.mp3'
+        wav_filename = filename[:-4] + '.wav' if filename.lower().endswith('.mp3') else filename + '.wav'
+        synthesize(text, language, mp3_filename)
+        waveform, sample_rate = librosa.load(mp3_filename, sr=None, mono=True)
+        soundfile.write(wav_filename, waveform, sample_rate)
+        with speech_recognition.AudioFile(wav_filename) as source:
+            audio = recognizer.record(source)
+        try:
+            recognized_texts.append(recognizer.recognize_google(audio, language=language))
+        except speech_recognition.UnknownValueError:
+            recognized_texts.append('')
+    return recognized_texts
         

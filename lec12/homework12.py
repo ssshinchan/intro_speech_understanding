@@ -14,7 +14,10 @@ def voiced_excitation(duration, F0, Fs):
       excitation[n] = -1 if n is an integer multiple of int(np.round(Fs/F0))
       excitation[n] = 0 otherwise
     '''
-    raise RuntimeError("You need to write this part!")
+    period = max(1, int(np.round(Fs / F0)))
+    excitation = np.zeros(int(duration))
+    excitation[::period] = -1
+    return excitation
 
 def resonator(x, F, BW, Fs):
     '''
@@ -29,7 +32,18 @@ def resonator(x, F, BW, Fs):
     @returns:
     y (np.ndarray(N)) - resonant output
     '''
-    raise RuntimeError("You need to write this part!")
+    C = -np.exp(-2 * np.pi * BW / Fs)
+    B = 2 * np.exp(-np.pi * BW / Fs) * np.cos(2 * np.pi * F / Fs)
+    A = 1 - B - C
+    x = np.asarray(x)
+    y = np.zeros(len(x))
+    if len(x) > 0:
+        y[0] = A * x[0]
+    if len(x) > 1:
+        y[1] = A * x[1] + B * y[0]
+    for n in range(2, len(x)):
+        y[n] = A * x[n] + B * y[n - 1] + C * y[n - 2]
+    return y
 
 def synthesize_vowel(duration,F0,F1,F2,F3,F4,BW1,BW2,BW3,BW4,Fs):
     '''
@@ -51,4 +65,7 @@ def synthesize_vowel(duration,F0,F1,F2,F3,F4,BW1,BW2,BW3,BW4,Fs):
     @returns:
     speech (np.ndarray(samples)) - synthesized vowel
     '''
-    raise RuntimeError("You need to write this part!")
+    speech = voiced_excitation(duration, F0, Fs)
+    for F, BW in ((F1, BW1), (F2, BW2), (F3, BW3), (F4, BW4)):
+        speech = resonator(speech, F, BW, Fs)
+    return speech
